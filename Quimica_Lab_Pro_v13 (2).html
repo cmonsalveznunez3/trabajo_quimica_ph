@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>⚗️ Química Lab Pro</title>
+<style>
+/* ═══════════════════════════════════════
+   BASE
+═══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;min-height:100vh;overflow-x:hidden}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;background:#eef0f8;color:#1e1e2e}
+
+:root{
+  --p1:#5c5fd4;--p2:#7c3aed;--pg:linear-gradient(135deg,#667eea,#7c3aed);
+  --red:#ef4444;--orange:#f59e0b;--blue:#3b82f6;--green:#10b981;
+  --teal:#06b6d4;--pink:#ec4899;
+  --g100:#f8f9fc;--g200:#eef0f6;--g300:#d1d5db;--g500:#9ca3af;--g700:#374151;--g900:#111827;
+  --r:14px;--sh:0 2px 16px rgba(92,95,212,.12);--shm:0 6px 28px rgba(92,95,212,.2)
+}
+
+/* ═══════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════ */
+.app{max-width:560px;margin:0 auto;background:#fff;min-height:100vh;display:flex;flex-direction:column;box-shadow:0 0 80px rgba(92,95,212,.15)}
+@media(min-width:600px){body{padding:20px}.app{border-radius:20px;min-height:auto}}
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+.header{background:var(--pg);color:#fff;padding:26px 20px 22px;text-align:center;position:relative;overflow:hidden}
+.header::before,.header::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+.header::before{width:200px;height:200px;top:-80px;right:-60px}
+.header::after{width:140px;height:140px;bottom:-60px;left:-40px}
+.header h1{font-size:clamp(1.6rem,6vw,2.1rem);font-weight:800;letter-spacing:-.5px;position:relative;z-index:1}
+.header p{font-size:.88rem;opacity:.9;margin-top:5px;position:relative;z-index:1}
+.header-badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:5px 14px;font-size:.76rem;font-weight:600;position:relative;z-index:1;letter-spacing:.3px}
+
+/* ═══════════════════════════════════════
+   TABS
+═══════════════════════════════════════ */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;background:#fff;border-bottom:1.5px solid var(--g200);position:sticky;top:0;z-index:80}
+.tab-btn{padding:9px 4px;border:2px solid var(--g200);border-radius:10px;background:#fff;color:var(--p1);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s;text-align:center}
+.tab-btn.active{background:var(--pg);color:#fff;border-color:transparent;box-shadow:var(--sh)}
+.tab-btn:hover:not(.active){border-color:var(--p1);transform:translateY(-1px)}
+
+/* ═══════════════════════════════════════
+   HERO BUTTONS (nuevas funciones)
+═══════════════════════════════════════ */
+.hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;background:var(--g100);border-bottom:1.5px solid var(--g200)}
+.hero-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;border:none;border-radius:var(--r);cursor:pointer;font-weight:700;font-size:.8rem;color:#fff;transition:all .25s;box-shadow:var(--sh)}
+.hero-btn .icon{font-size:1.6rem;line-height:1}
+.hero-btn.live{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+.hero-btn.sim{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.hero-btn:active{transform:scale(.97)}
+.hero-btn:hover{transform:translateY(-3px);box-shadow:var(--shm)}
+
+/* ═══════════════════════════════════════
+   CONTENT
+═══════════════════════════════════════ */
+.content{flex:1;padding:14px;background:var(--g100)}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════
+   CARDS
+═══════════════════════════════════════ */
+.card{background:#fff;border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--sh);border-left:5px solid var(--p1)}
+.card.c-red{border-left-color:var(--red)}.card.c-orange{border-left-color:var(--orange)}
+.card.c-blue{border-left-color:var(--blue)}.card.c-green{border-left-color:var(--green)}
+.card.c-teal{border-left-color:var(--teal)}.card.c-purple{border-left-color:var(--p1)}
+.card h3{font-size:1.05rem;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card p.hint{font-size:.82rem;color:var(--g500);margin-bottom:12px;line-height:1.5}
+
+/* ═══════════════════════════════════════
+   FORM
+═══════════════════════════════════════ */
+label{display:block;font-size:.8rem;font-weight:700;color:var(--g500);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.row2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
+input[type=number],select{width:100%;padding:11px 13px;border:1.5px solid var(--g200);border-radius:10px;font-size:.95rem;background:var(--g100);color:var(--g900);-webkit-appearance:none;appearance:none;transition:border .2s}
+input:focus,select:focus{outline:none;border-color:var(--p1);background:#fff;box-shadow:0 0 0 3px rgba(92,95,212,.1)}
+.unit{padding:11px 12px;background:var(--g200);border-radius:10px;font-size:.82rem;font-weight:700;color:var(--g500);white-space:nowrap;display:flex;align-items:center}
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .2s;margin-top:6px}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--pg);color:#fff;box-shadow:0 4px 16px rgba(92,95,212,.3)}
+.btn-red{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 4px 16px rgba(239,68,68,.25)}
+.btn-orange{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+.btn-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;box-shadow:0 4px 16px rgba(59,130,246,.25)}
+.btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.25)}
+
+/* ═══════════════════════════════════════
+   RESULT BOX
+═══════════════════════════════════════ */
+.rbox{display:none;margin-top:12px;background:var(--g100);border-radius:12px;overflow:hidden;border:1.5px solid var(--g200)}
+.rbox.show{display:block;animation:fadeUp .3s ease}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--g200);font-size:.88rem}
+.rrow:last-child{border-bottom:none}
+.rrow span:first-child{color:var(--g500);font-weight:600}
+.pill{display:inline-block;padding:5px 12px;border-radius:20px;font-weight:800;font-size:.82rem;color:#fff}
+.p-acid{background:var(--red)}.p-base{background:var(--blue)}.p-neu{background:var(--green)}.p-val{background:var(--p1)}
+
+/* ═══════════════════════════════════════
+   TEMPERATURA
+═══════════════════════════════════════ */
+.temp-hero{text-align:center;padding:8px 0 4px}
+.temp-num{font-size:4.5rem;font-weight:900;color:var(--p1);line-height:1;letter-spacing:-3px}
+.temp-desc{font-size:.9rem;color:var(--g500);margin-top:6px}
+input[type=range]{width:100%;height:10px;border-radius:6px;background:linear-gradient(90deg,#3b82f6 0%,#10b981 25%,#f59e0b 50%,#ef4444 75%,#991b1b 100%);outline:none;-webkit-appearance:none;appearance:none;cursor:grab;margin:18px 0 22px;display:block}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--p1);box-shadow:0 2px 10px rgba(92,95,212,.4);cursor:grab;transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.3);cursor:grabbing}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--p1);box-shadow:0 2px 10px rgba(92,95,212,.4);cursor:grab}
+.ticks{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:.72rem;color:var(--g500)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.scard{background:var(--g100);border-radius:12px;padding:14px;text-align:center;border:1.5px solid var(--g200)}
+.sl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g500);margin-bottom:6px}
+.sv{font-size:1.5rem;font-weight:900;color:var(--p1);line-height:1.1}
+.sv sup{font-size:.55em}
+
+/* ═══════════════════════════════════════
+   MATERIALES
+═══════════════════════════════════════ */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pcard{background:#fff;border:1.5px solid var(--g200);border-radius:var(--r);padding:16px 10px;text-align:center;cursor:pointer;transition:all .25s;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.pcard:hover{border-color:var(--p1);transform:translateY(-4px);box-shadow:var(--shm)}
+.pcard:active{transform:scale(.97)}
+.p-ico{font-size:2rem;margin-bottom:8px}.p-nm{font-weight:800;font-size:.88rem;color:var(--g900);margin-bottom:3px}.p-cd{font-size:.73rem;color:var(--g500);font-weight:600}
+.mcard{background:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh);border:1.5px solid var(--g200)}
+.mcard h4{color:var(--p1);font-weight:800;margin-bottom:8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:700;background:rgba(92,95,212,.1);color:var(--p1)}
+.mrow{display:flex;justify-content:space-between;font-size:.83rem;padding:5px 0;border-bottom:1px solid var(--g200);color:var(--g900)}
+.mrow:last-child{border-bottom:none}.mrow span:first-child{color:var(--g500);font-weight:600}
+
+/* ═══════════════════════════════════════
+   TABLA TEMPERATURA
+═══════════════════════════════════════ */
+.ttable{width:100%;border-collapse:collapse;font-size:.83rem}
+.ttable th{background:var(--g200);padding:8px 10px;text-align:left;font-weight:700;color:var(--g500);font-size:.75rem;text-transform:uppercase}
+.ttable td{padding:9px 10px;border-bottom:1px solid var(--g200)}
+.ttable tr.hl td{background:rgba(92,95,212,.07);font-weight:700;color:var(--p1)}
+
+/* ═══════════════════════════════════════
+   CANVAS WRAPPER
+═══════════════════════════════════════ */
+.canvas-wrap{position:relative;border-radius:10px;overflow:hidden;border:1.5px solid var(--g200);background:#fff;margin-top:12px}
+canvas{display:block;width:100%;height:220px}
+
+/* ═══════════════════════════════════════
+   MODAL
+═══════════════════════════════════════ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-end;backdrop-filter:blur(4px)}
+.overlay.open{display:flex}
+.sheet{background:#fff;border-radius:22px 22px 0 0;padding:8px 0 0;width:100%;max-height:92vh;overflow-y:auto;animation:slideUp .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.drag{width:42px;height:5px;background:var(--g300);border-radius:3px;margin:0 auto 14px}
+.sheet-inner{padding:0 18px 32px}
+.sheet-title{font-size:1.35rem;font-weight:900;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:var(--g900)}
+.props-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.prop{background:var(--g100);border-radius:10px;padding:12px;border-left:3px solid var(--p1)}
+.prop-l{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g500);margin-bottom:4px}
+.prop-v{font-size:.98rem;font-weight:800;color:var(--g900)}
+.sec{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--g500);margin:16px 0 10px}
+.brow{background:var(--g100);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.bl{flex:1}.bt{font-weight:800;color:var(--p1);font-size:.86rem;margin-bottom:4px}.bd{font-size:.78rem;color:var(--g500)}
+.bbadge{padding:5px 11px;border-radius:20px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.bbadge.ok{background:#d1fae5;color:#065f46}.bbadge.warning{background:#fef3c7;color:#92400e}.bbadge.danger{background:#fee2e2;color:#991b1b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{background:rgba(92,95,212,.1);color:var(--p1);padding:5px 12px;border-radius:20px;font-size:.78rem;font-weight:600}
+.info-banner{background:linear-gradient(135deg,rgba(92,95,212,.07),rgba(124,58,237,.05));border:1.5px solid rgba(92,95,212,.15);border-radius:12px;padding:14px 16px;margin-top:8px}
+.info-banner p{font-size:.84rem;color:var(--p1);font-weight:600;line-height:1.5}
+
+/* ═══════════════════════════════════════
+   LIVE GRAPH MODAL
+═══════════════════════════════════════ */
+.live-controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.live-chip{padding:8px 16px;border-radius:22px;border:2px solid var(--g200);background:#fff;font-size:.82rem;font-weight:700;cursor:pointer;color:var(--g500);transition:all .2s;white-space:nowrap}
+.live-chip.selected{color:#fff;border-color:transparent}
+.live-chip:hover:not(.selected){border-color:var(--p1);color:var(--p1)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.leg{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;color:var(--g500)}
+.leg-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+
+/* ═══════════════════════════════════════
+   FÓRMULAS MATEMÁTICAS
+═══════════════════════════════════════ */
+.hint-formula{background:rgba(92,95,212,.05);border-left:3px solid var(--p1);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:12px;font-size:.84rem;color:var(--g700);line-height:2}
+.hint-formula b{color:var(--p1)}
+.fml{display:block;font-family:'Cambria Math',Georgia,'Times New Roman',serif;font-size:.93rem;color:var(--g700);margin:2px 0}
+.fml sub,.fml sup{font-size:.6em}
+
+/* Raíz cuadrada — MathML nativo, sin hacks CSS */
+math { font-family:'Cambria Math',Georgia,'Times New Roman',serif; font-size:.95em; color:var(--g700); vertical-align:middle; }
+.sqrt-wrap,.sqrt-sym,.sqrt-body { display:none } /* ya no se usan */
+
+/* Notación científica elegante para Ka/Kb */
+.sci-display{
+  margin-top:6px;margin-bottom:10px;
+  padding:8px 12px;
+  background:rgba(92,95,212,.06);
+  border-radius:8px;
+  font-family:'Cambria Math',Georgia,'Times New Roman',serif;
+  font-size:1rem;
+  color:var(--p1);
+  font-weight:700;
+  min-height:36px;
+  display:flex;align-items:center;gap:6px
+}
+.sci-display .sci-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--g500);font-family:'Segoe UI',sans-serif}
+
+/* ═══════════════════════════════════════
+   SIM MAT
+═══════════════════════════════════════ */
+.sim-selector{width:100%;padding:12px 14px;border:1.5px solid var(--g200);border-radius:10px;font-size:.95rem;margin-bottom:14px;background:#fff;color:var(--g900);-webkit-appearance:none;appearance:none}
+.sim-status{border-radius:10px;padding:14px;margin-top:12px;font-weight:700;font-size:.9rem;text-align:center;transition:all .4s}
+.sim-ok{background:#d1fae5;color:#065f46}
+.sim-warn{background:#fef3c7;color:#92400e}
+.sim-bad{background:#fee2e2;color:#991b1b}
+
+/* ═══ WARN BOX ═══ */
+.warn-box{background:#fef3c7;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 14px;margin-top:8px;font-size:.83rem;color:#92400e;font-weight:600;display:none;line-height:1.5}
+.warn-box.show{display:block;animation:fadeUp .25s ease}
+.warn-box::before{content:'⚠️ ';font-size:.95rem}
+
+/* ═══ STEPS BOX ═══ */
+.steps-box{background:var(--g100);border-radius:10px;padding:12px 14px;margin-top:8px;border:1.5px solid var(--g200);display:none}
+.steps-box.show{display:block;animation:fadeUp .25s ease}
+.steps-box h4{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--g500);margin-bottom:8px}
+.step{font-size:.82rem;line-height:1.9;padding:3px 0;border-bottom:1px dashed var(--g200);color:var(--g700)}
+.step:last-child{border-bottom:none;font-weight:800;color:var(--p1);font-size:.88rem}
+.step b{color:var(--p1)}
+.step code{font-family:'Courier New',monospace;background:rgba(92,95,212,.08);padding:1px 5px;border-radius:4px;font-size:.85em}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header class="header">
+  <h1>⚗️ Química Lab Pro</h1>
+  <p>Simulador Avanzado de Ácido-Base y Materiales</p>
+  <div class="header-badge" style="margin-top:12px">Universidad Mayor &nbsp;·&nbsp; Química Aplicada a la Ingeniería</div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('ph',this)">⚡ pH</button>
+  <button class="tab-btn" onclick="switchTab('materiales',this)">📦 Materiales</button>
+  <button class="tab-btn" onclick="switchTab('temperatura',this)">🌡️ Temperatura</button>
+</div>
+
+<!-- HERO ACTIONS (nuevas funciones) -->
+<div class="hero-actions">
+  <button class="hero-btn live" onclick="openLive()">
+    <span class="icon">📈</span>
+    <span>Gráfico en Vivo</span>
+  </button>
+  <button class="hero-btn sim" onclick="openSim()">
+    <span class="icon">🔬</span>
+    <span>Simulador de Material</span>
+  </button>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ═══ TAB: pH ═══ -->
+  <div class="tab-panel active" id="tab-ph">
+
+    <!-- ÁCIDO FUERTE -->
+    <div class="card c-red">
+      <h3>⚡ Ácido Fuerte</h3>
+      <div class="hint-formula">
+        <b>Disociación completa</b> — HA → H⁺ + A⁻<br>
+        Ejemplos: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄<br>
+        <span class="formula">pH = −log[H⁺] &nbsp;·&nbsp; pOH = 14 − pH</span>
+      </div>
+      <label>Concentración [H⁺]</label>
+      <div class="row2">
+        <input type="number" id="af-c" placeholder="0.01" min="0" step="any">
+        <select id="af-u" style="width:90px">
+          <option value="1">mol/L</option>
+          <option value="1e-1">×10⁻¹</option>
+          <option value="1e-2">×10⁻²</option>
+          <option value="1e-3">×10⁻³</option>
+          <option value="1e-4">×10⁻⁴</option>
+        </select>
+      </div>
+      <label>O selecciona ácido</label>
+      <select id="af-pre" style="width:100%;margin-bottom:6px" onchange="afPreset(this.value)">
+        <option value="">-- Seleccionar --</option>
+        <option value="hcl">HCl · Ácido clorhídrico</option>
+        <option value="hbr">HBr · Ácido bromhídrico</option>
+        <option value="hno3">HNO₃ · Ácido nítrico</option>
+        <option value="h2so4">H₂SO₄ · Ácido sulfúrico</option>
+        <option value="hclo4">HClO₄ · Ácido perclórico</option>
+      </select>
+      <div class="info-banner" id="af-preset-info" style="display:none;margin-bottom:10px"></div>
+      <button class="btn btn-red" onclick="calcAF()">Calcular pH →</button>
+      <div class="warn-box" id="af-warn"></div>
+      <div class="rbox" id="af-r">
+        <div class="rrow"><span>pH</span><span class="pill p-acid" id="af-ph">-</span></div>
+        <div class="rrow"><span>pOH</span><span class="pill p-val" id="af-poh">-</span></div>
+        <div class="rrow"><span>[H⁺] (mol/L)</span><span class="pill p-val" id="af-h">-</span></div>
+        <div class="rrow"><span>[OH⁻] (mol/L)</span><span class="pill p-val" id="af-oh">-</span></div>
+        <div class="rrow"><span>Tipo</span><span class="pill p-acid">Ácido fuerte</span></div>
+      </div>
+      <div class="steps-box" id="af-steps"><h4>📐 Procedimiento paso a paso</h4><div id="af-steps-inner"></div></div>
+    </div>
+
+    <!-- ÁCIDO DÉBIL -->
+    <div class="card c-orange">
+      <h3>📊 Ácido Débil</h3>
+      <div class="hint-formula">
+        <b>Disociación parcial</b> &nbsp;—&nbsp; HA &nbsp;⇌&nbsp; H⁺ + A⁻
+        <span class="fml">
+          [H⁺] =
+          <math display="inline">
+            <msqrt><mrow><msub><mi>K</mi><mi>a</mi></msub><mo>·</mo><mi>C</mi></mrow></msqrt>
+          </math>
+          &emsp; pH = −log [H⁺]
+        </span>
+        <span class="fml">α = [H⁺] / C &emsp;(grado de disociación)</span>
+      </div>
+      <label>Selecciona ácido (Ka automático)</label>
+      <select id="ad-pre" style="width:100%;margin-bottom:10px" onchange="adPreset(this.value)">
+        <option value="">-- Seleccionar --</option>
+        <option value="1.8e-5">CH₃COOH · Ka = 1.8×10⁻⁵</option>
+        <option value="3.5e-4">HF · Ka = 3.5×10⁻⁴</option>
+        <option value="4.9e-10">HCN · Ka = 4.9×10⁻¹⁰</option>
+        <option value="4.3e-7">H₂CO₃ · Ka = 4.3×10⁻⁷</option>
+        <option value="1.8e-4">HCOOH · Ka = 1.8×10⁻⁴</option>
+        <option value="6.3e-5">HNO₂ · Ka = 6.3×10⁻⁵</option>
+        <option value="1.4e-3">H₃PO₄ · Ka = 7.5×10⁻³</option>
+      </select>
+      <label>K<sub>a</sub> &nbsp;<span style="font-weight:400;text-transform:none;font-size:.9em">(escribe el valor, ej: 1.8e-5)</span></label>
+      <input type="number" id="ad-ka" placeholder="0.000018" step="any" style="width:100%" oninput="showSci('ad-ka','ad-ka-sci-val')">
+      <div class="sci-display" id="ad-ka-sci"><span class="sci-label">K<sub>a</sub> =</span><span id="ad-ka-sci-val" style="font-size:1rem">—</span></div>
+      <label>Concentración (mol/L)</label>
+      <div class="row2">
+        <input type="number" id="ad-c" placeholder="0.1" min="0" step="any">
+        <select id="ad-u" style="width:90px">
+          <option value="1">mol/L</option>
+          <option value="1e-1">×10⁻¹</option>
+          <option value="1e-2">×10⁻²</option>
+          <option value="1e-3">×10⁻³</option>
+        </select>
+      </div>
+      <button class="btn btn-orange" onclick="calcAD()">Calcular pH →</button>
+      <div class="warn-box" id="ad-warn"></div>
+      <div class="rbox" id="ad-r">
+        <div class="rrow"><span>pH</span><span class="pill p-acid" id="ad-ph">-</span></div>
+        <div class="rrow"><span>pOH</span><span class="pill p-val" id="ad-poh">-</span></div>
+        <div class="rrow"><span>[H⁺] (mol/L)</span><span class="pill p-val" id="ad-h">-</span></div>
+        <div class="rrow"><span>[OH⁻] (mol/L)</span><span class="pill p-val" id="ad-oh">-</span></div>
+        <div class="rrow"><span>α — Grado de disociación</span><span class="pill p-val" id="ad-al">-</span></div>
+        <div class="rrow"><span>K<sub>a</sub> utilizado</span><span class="pill p-val" id="ad-kar">-</span></div>
+      </div>
+      <div class="steps-box" id="ad-steps"><h4>📐 Procedimiento paso a paso</h4><div id="ad-steps-inner"></div></div>
+    </div>
+
+    <!-- BASE FUERTE -->
+    <div class="card c-blue">
+      <h3>💧 Base Fuerte</h3>
+      <div class="hint-formula">
+        <b>Disociación completa</b> — BOH → B⁺ + OH⁻<br>
+        Ejemplos: NaOH, KOH, Ca(OH)₂, Ba(OH)₂<br>
+        <span class="formula">pOH = −log[OH⁻] &nbsp;·&nbsp; pH = 14 − pOH</span>
+      </div>
+      <label>Concentración [OH⁻]</label>
+      <div class="row2">
+        <input type="number" id="bf-c" placeholder="0.01" min="0" step="any">
+        <select id="bf-u" style="width:90px">
+          <option value="1">mol/L</option>
+          <option value="1e-1">×10⁻¹</option>
+          <option value="1e-2">×10⁻²</option>
+          <option value="1e-3">×10⁻³</option>
+        </select>
+      </div>
+      <label>O selecciona base</label>
+      <select id="bf-pre" style="width:100%;margin-bottom:6px" onchange="bfPreset(this.value)">
+        <option value="">-- Seleccionar --</option>
+        <option value="naoh|1">NaOH · Hidróxido de sodio</option>
+        <option value="koh|1">KOH · Hidróxido de potasio</option>
+        <option value="caoh2|2">Ca(OH)₂ · Factor ×2</option>
+        <option value="baoh2|2">Ba(OH)₂ · Factor ×2</option>
+        <option value="aloh3|3">Al(OH)₃ · Factor ×3</option>
+      </select>
+      <div class="info-banner" id="bf-preset-info" style="display:none;margin-bottom:10px"></div>
+      <button class="btn btn-blue" onclick="calcBF()">Calcular pH →</button>
+      <div class="warn-box" id="bf-warn"></div>
+      <div class="rbox" id="bf-r">
+        <div class="rrow"><span>pOH</span><span class="pill p-val" id="bf-poh">-</span></div>
+        <div class="rrow"><span>pH</span><span class="pill p-base" id="bf-ph">-</span></div>
+        <div class="rrow"><span>[OH⁻] (mol/L)</span><span class="pill p-val" id="bf-oh">-</span></div>
+        <div class="rrow"><span>[H⁺] (mol/L)</span><span class="pill p-val" id="bf-h">-</span></div>
+        <div class="rrow"><span>Tipo</span><span class="pill p-base">Base fuerte</span></div>
+      </div>
+      <div class="steps-box" id="bf-steps"><h4>📐 Procedimiento paso a paso</h4><div id="bf-steps-inner"></div></div>
+    </div>
+
+    <!-- BASE DÉBIL -->
+    <div class="card c-green">
+      <h3>🌿 Base Débil</h3>
+      <div class="hint-formula">
+        <b>Ionización parcial</b> &nbsp;—&nbsp; B + H₂O &nbsp;⇌&nbsp; BH⁺ + OH⁻
+        <span class="fml">
+          [OH⁻] =
+          <math display="inline">
+            <msqrt><mrow><msub><mi>K</mi><mi>b</mi></msub><mo>·</mo><mi>C</mi></mrow></msqrt>
+          </math>
+          &emsp; pOH = −log [OH⁻]
+        </span>
+        <span class="fml">pH = 14 − pOH &emsp; α = [OH⁻] / C &emsp;(grado de ionización)</span>
+      </div>
+      <label>Selecciona base (Kb automático)</label>
+      <select id="bd-pre" style="width:100%;margin-bottom:10px" onchange="bdPreset(this.value)">
+        <option value="">-- Seleccionar --</option>
+        <option value="1.8e-5">NH₃ · Amoniaco · Kb = 1.8×10⁻⁵</option>
+        <option value="4.4e-4">CH₃NH₂ · Metilamina · Kb = 4.4×10⁻⁴</option>
+        <option value="5.6e-4">C₂H₅NH₂ · Etilamina · Kb = 5.6×10⁻⁴</option>
+        <option value="1.7e-9">C₅H₅N · Piridina · Kb = 1.7×10⁻⁹</option>
+        <option value="8.9e-6">C₆H₅NH₂ · Anilina · Kb = 8.9×10⁻⁶</option>
+      </select>
+      <label>K<sub>b</sub> &nbsp;<span style="font-weight:400;text-transform:none;font-size:.9em">(escribe el valor, ej: 1.8e-5)</span></label>
+      <input type="number" id="bd-kb" placeholder="0.000018" step="any" style="width:100%" oninput="showSci('bd-kb','bd-kb-sci-val')">
+      <div class="sci-display" id="bd-kb-sci"><span class="sci-label">K<sub>b</sub> =</span><span id="bd-kb-sci-val" style="font-size:1rem">—</span></div>
+      <label>Concentración (mol/L)</label>
+      <div class="row2">
+        <input type="number" id="bd-c" placeholder="0.1" min="0" step="any">
+        <select id="bd-u" style="width:90px">
+          <option value="1">mol/L</option>
+          <option value="1e-1">×10⁻¹</option>
+          <option value="1e-2">×10⁻²</option>
+        </select>
+      </div>
+      <button class="btn btn-green" onclick="calcBD()">Calcular pH →</button>
+      <div class="warn-box" id="bd-warn"></div>
+      <div class="rbox" id="bd-r">
+        <div class="rrow"><span>pOH</span><span class="pill p-val" id="bd-poh">-</span></div>
+        <div class="rrow"><span>pH</span><span class="pill p-base" id="bd-ph">-</span></div>
+        <div class="rrow"><span>[OH⁻] (mol/L)</span><span class="pill p-val" id="bd-oh">-</span></div>
+        <div class="rrow"><span>[H⁺] (mol/L)</span><span class="pill p-val" id="bd-h">-</span></div>
+        <div class="rrow"><span>α — Grado de ionización</span><span class="pill p-val" id="bd-al">-</span></div>
+        <div class="rrow"><span>K<sub>b</sub> utilizado</span><span class="pill p-val" id="bd-kbr">-</span></div>
+      </div>
+      <div class="steps-box" id="bd-steps"><h4>📐 Procedimiento paso a paso</h4><div id="bd-steps-inner"></div></div>
+    </div>
+
+  </div><!-- /ph -->
+
+  <!-- ═══ TAB: MATERIALES ═══ -->
+  <div class="tab-panel" id="tab-materiales">
+    <div class="card c-purple">
+      <h3>📦 Catálogo de Polímeros</h3>
+      <p class="hint">Toca un material para ver sus propiedades, comportamiento térmico y compatibilidad con pH.</p>
+      <div class="pgrid" id="pgrid"></div>
+    </div>
+    <div class="card c-purple">
+      <h3>📋 Vista Comparativa</h3>
+      <div id="mlist"></div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB: TEMPERATURA ═══ -->
+  <div class="tab-panel" id="tab-temperatura">
+    <div class="card c-orange">
+      <h3>🌡️ Control de Temperatura</h3>
+      <div class="temp-hero">
+        <div class="temp-num" id="t-num">25°C</div>
+        <div class="temp-desc" id="t-desc">🌡️ Temperatura ambiente</div>
+      </div>
+      <input type="range" id="t-slider" min="0" max="100" value="25" oninput="onTemp(this.value)">
+      <div class="ticks"><div>0°C ❄️</div><div>25°C 🌡️</div><div>50°C ☀️</div><div>75°C 🔥</div><div>100°C 💨</div></div>
+      <div class="sgrid">
+        <div class="scard"><div class="sl">K<sub>w</sub></div><div class="sv" id="t-kw">1.00×10<sup>-14</sup></div></div>
+        <div class="scard"><div class="sl">pH Neutro</div><div class="sv" id="t-phn">7.00</div></div>
+        <div class="scard"><div class="sl">Estado H₂O</div><div class="sv" id="t-est">💧</div></div>
+        <div class="scard"><div class="sl">Conductividad</div><div class="sv" id="t-cond" style="font-size:1rem;padding-top:4px">Normal</div></div>
+      </div>
+    </div>
+
+    <div class="card c-blue">
+      <h3>📊 Tabla K<sub>w</sub> vs Temperatura</h3>
+      <p class="hint">La fila resaltada corresponde a la temperatura actual del slider.</p>
+      <table class="ttable" id="ttable">
+        <thead><tr><th>T (°C)</th><th>K<sub>w</sub></th><th>pH neutro</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="card c-purple">
+      <h3>🧵 Nailon (PA6) — Comportamiento Dinámico</h3>
+      <p class="hint">Estado del Nailon PA6 a <strong id="nai-t">25°C</strong> según la temperatura actual del slider.</p>
+      <div id="nai-dyn"></div>
+      <button class="btn btn-p" style="margin-top:12px" onclick="openModal(0)">📚 Ver ficha completa</button>
+    </div>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /app -->
+
+<!-- ═══════════════════════════════════════
+     MODAL: MATERIAL
+═══════════════════════════════════════ -->
+<div class="overlay" id="mo-mat" onclick="closeIf(event,'mo-mat')">
+  <div class="sheet">
+    <div class="drag"></div>
+    <div class="sheet-inner">
+      <div class="sheet-title" id="mo-title">Material</div>
+      <div id="mo-body"></div>
+      <button class="btn btn-p" style="margin-top:16px" onclick="closeO('mo-mat')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL: GRÁFICO EN VIVO
+═══════════════════════════════════════ -->
+<div class="overlay" id="mo-live" onclick="closeIf(event,'mo-live')">
+  <div class="sheet">
+    <div class="drag"></div>
+    <div class="sheet-inner">
+      <div class="sheet-title">📈 Gráfico en Vivo — pH vs Temperatura</div>
+      <p style="font-size:.84rem;color:var(--g500);margin-bottom:14px">Desliza la temperatura para ver cómo varía el pH de cada solución en tiempo real. Activa o desactiva cada curva con los botones.</p>
+
+      <label style="text-transform:none;font-size:.82rem;margin-top:4px">Temperatura actual: <strong id="live-t">25</strong>°C</label>
+      <input type="range" id="live-slider" min="0" max="100" value="25" oninput="liveUpdate(this.value)">
+
+      <div class="live-controls" id="live-chips"></div>
+
+      <div class="canvas-wrap">
+        <canvas id="live-canvas" width="520" height="220"></canvas>
+      </div>
+
+      <div class="legend" id="live-legend"></div>
+
+      <div class="rbox show" style="margin-top:14px">
+        <div class="rrow"><span>pH neutro (H₂O)</span><span class="pill p-neu" id="live-phn">7.00</span></div>
+        <div class="rrow"><span>K<sub>w</sub> a esta temperatura</span><span class="pill p-val" id="live-kw">-</span></div>
+        <div class="rrow"><span>Estado del agua</span><span class="pill p-val" id="live-est">-</span></div>
+      </div>
+
+      <button class="btn btn-p" style="margin-top:16px" onclick="closeO('mo-live')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL: SIMULADOR DE MATERIAL
+═══════════════════════════════════════ -->
+<div class="overlay" id="mo-sim" onclick="closeIf(event,'mo-sim')">
+  <div class="sheet">
+    <div class="drag"></div>
+    <div class="sheet-inner">
+      <div class="sheet-title">🔬 Simulador de Material</div>
+      <p style="font-size:.84rem;color:var(--g500);margin-bottom:14px">Selecciona un polímero y observa cómo varían sus propiedades según la temperatura y el pH. La zona verde indica el rango óptimo de operación.</p>
+
+      <label style="text-transform:none">Material:</label>
+      <select class="sim-selector" id="sim-mat" onchange="simUpdate()">
+        <option value="">-- Selecciona polímero --</option>
+      </select>
+
+      <label style="text-transform:none;margin-top:4px">Temperatura: <strong id="sim-t">25</strong>°C</label>
+      <input type="range" id="sim-slider" min="0" max="100" value="25" oninput="simSlider(this.value)">
+
+      <div class="canvas-wrap" style="margin-bottom:12px">
+        <canvas id="sim-canvas" width="520" height="200"></canvas>
+      </div>
+
+      <div id="sim-status-box"></div>
+
+      <div id="sim-detail" style="margin-top:12px"></div>
+
+      <button class="btn btn-p" style="margin-top:16px" onclick="closeO('mo-sim')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────────────────
+   MATH HELPERS
+────────────────────────────────────────── */
+const L10 = Math.log(10);
+const log10 = x => Math.log(x) / L10;
+const f2 = n => isFinite(n) ? parseFloat(n.toFixed(2)) : '—';
+const fSci = n => { // Notación científica elegante en HTML
+  if(!n||!isFinite(n))return'—';
+  const exp=Math.floor(log10(Math.abs(n)));
+  if(Math.abs(exp)<3)return parseFloat(n.toPrecision(4)).toString();
+  const m=parseFloat((n/Math.pow(10,exp)).toFixed(3));
+  return`${m}&thinsp;×&thinsp;10<sup>${exp}</sup>`;
+};
+const fKwEl = kw => { const e = Math.floor(log10(kw)); const m = (kw/Math.pow(10,e)).toFixed(2); return `${m}×10<sup>${e}</sup>`; };
+const KW25 = 1e-14;
+
+/* ──────────────────────────────────────────
+   NOTACIÓN CIENTÍFICA VISUAL (inputs Ka/Kb)
+────────────────────────────────────────── */
+function showSci(inputId, sciValId){
+  const val = parseFloat(document.getElementById(inputId).value);
+  const el = document.getElementById(sciValId);
+  if(!el) return;
+  if(!val || isNaN(val)){ el.innerHTML = '—'; return; }
+  el.innerHTML = fSci(val);
+}
+
+
+/* ──────────────────────────────────────────
+   KW vs TEMPERATURA
+────────────────────────────────────────── */
+const KWT = [
+  {t:0,kw:0.11e-14},{t:10,kw:0.29e-14},{t:20,kw:0.68e-14},
+  {t:25,kw:1.00e-14},{t:30,kw:1.47e-14},{t:40,kw:2.92e-14},
+  {t:50,kw:5.47e-14},{t:60,kw:9.55e-14},{t:70,kw:15.8e-14},
+  {t:80,kw:25.1e-14},{t:90,kw:38.0e-14},{t:100,kw:51e-14}
+];
+
+function getKw(t){
+  if(t<=KWT[0].t)return KWT[0].kw;
+  if(t>=KWT[KWT.length-1].t)return KWT[KWT.length-1].kw;
+  for(let i=0;i<KWT.length-1;i++){
+    if(t>=KWT[i].t&&t<=KWT[i+1].t){
+      const r=(t-KWT[i].t)/(KWT[i+1].t-KWT[i].t);
+      return KWT[i].kw*Math.pow(KWT[i+1].kw/KWT[i].kw,r);
+    }
+  }
+  return KW25;
+}
+
+function pHNeutro(t){ return -log10(Math.sqrt(getKw(t))); }
+function stateH2O(t){ return t<=1?'🧊 Sólido':t>=99?'💨 Vapor':'💧 Líquido'; }
+function conduct(t){ if(t<=10)return'Muy baja';if(t<=25)return'Normal';if(t<=50)return'Alta';if(t<=80)return'Muy alta';return'Máxima'; }
+function tDesc(t){ if(t<=5)return'❄️ Congelado';if(t<=15)return'🧊 Muy frío';if(t<=30)return'🌡️ Temperatura ambiente';if(t<=50)return'☀️ Caliente';if(t<=80)return'🔥 Muy caliente';return'💨 Ebullición'; }
+
+/* ──────────────────────────────────────────
+   pH HELPERS
+────────────────────────────────────────── */
+function phResult(ph,oh,h){
+  const poh = -log10(oh);
+  return{ph:f2(ph),poh:f2(poh),h:fSci(h),oh:fSci(oh)};
+}
+
+function setResult(id,vals,type){
+  const b=document.getElementById(id);
+  b.classList.add('show');
+  Object.entries(vals).forEach(([k,v])=>{
+    const el=document.getElementById(id.replace('-r','')+'-'+k);
+    if(el){
+      el.textContent=v;
+      if(k==='ph'||k==='poh'){
+        el.className='pill '+(type==='acid'?'p-acid':type==='base'?'p-base':'p-neu');
+      }
+    }
+  });
+  playTone(type);
+}
+
+/* ──────────────────────────────────────────
+   CÁLCULOS pH
+────────────────────────────────────────── */
+function afPreset(v){
+  const presets={
+    hcl:  {c:'0.1',  label:'HCl',   desc:'Ácido clorhídrico — el ácido fuerte más usado en laboratorio. Disociación total: HCl → H⁺ + Cl⁻'},
+    hbr:  {c:'0.05', label:'HBr',   desc:'Ácido bromhídrico — más fuerte que HCl. Empleado en síntesis orgánica.'},
+    hno3: {c:'0.1',  label:'HNO₃',  desc:'Ácido nítrico — oxidante fuerte. Base para fabricar fertilizantes y explosivos.'},
+    h2so4:{c:'0.05', label:'H₂SO₄', desc:'Ácido sulfúrico — el ácido industrial más producido mundialmente. 1ª disociación es total.'},
+    hclo4:{c:'0.1',  label:'HClO₄', desc:'Ácido perclórico — considerado el ácido oxácido más fuerte conocido.'},
+  };
+  const banner=document.getElementById('af-preset-info');
+  if(!v){banner.style.display='none';return;}
+  const p=presets[v];
+  if(!p)return;
+  document.getElementById('af-c').value=p.c;
+  banner.style.display='block';
+  banner.innerHTML=`<p>⚗️ <b>${p.label}</b> — Concentración típica cargada: <b>${p.c} mol/L</b><br><span style="font-weight:400">${p.desc}</span></p>`;
+}
+
+function calcAF(){
+  const c=parseFloat(document.getElementById('af-c').value);
+  const u=parseFloat(document.getElementById('af-u').value)||1;
+  if(!c||c<=0)return alert('Ingresa una concentración válida');
+  const C=c*u;
+  const kw=getKw(currentTemp);
+  const ph=-log10(C);
+  const oh=kw/C;
+  const poh=-log10(oh);
+
+  document.getElementById('af-ph').textContent=f2(ph);
+  document.getElementById('af-poh').textContent=f2(poh);
+  document.getElementById('af-h').innerHTML=fSci(C)+' mol/L';
+  document.getElementById('af-oh').innerHTML=fSci(oh)+' mol/L';
+  document.getElementById('af-r').classList.add('show');
+
+  // Advertencia para C muy pequeña (efecto agua)
+  const warn=document.getElementById('af-warn');
+  if(C<1e-6){
+    warn.textContent='Para concentraciones menores a 10⁻⁶ mol/L, el aporte de H⁺ del agua (10⁻⁷ mol/L) es significativo. La fórmula simple sobreestima la acidez — el pH real se aproxima a 7.';
+    warn.classList.add('show');
+  } else {
+    warn.classList.remove('show');
+  }
+
+  // Procedimiento paso a paso
+  document.getElementById('af-steps-inner').innerHTML=`
+    <div class="step">1. Ácido fuerte → disociación <b>completa</b>: [H⁺] = C = <code>${C.toExponential(2)}</code> mol/L</div>
+    <div class="step">2. <b>pH</b> = −log[H⁺] = −log(${C.toExponential(2)}) = <b>${f2(ph)}</b></div>
+    <div class="step">3. Kw(${currentTemp}°C) = ${fKwEl(kw)} → <b>pOH</b> = 14 − pH = <b>${f2(poh)}</b></div>
+    <div class="step">4. [OH⁻] = Kw / [H⁺] = <b>${fSci(oh)} mol/L</b></div>
+    <div class="step">✅ pH = <b>${f2(ph)}</b> — Solución <b>ácida</b></div>`;
+  document.getElementById('af-steps').classList.add('show');
+  playTone('acid');
+}
+
+function adPreset(v){
+  if(v){
+    document.getElementById('ad-ka').value = v;
+    showSci('ad-ka','ad-ka-sci-val');
+  }
+}
+
+function calcAD(){
+  const c=parseFloat(document.getElementById('ad-c').value);
+  const u=parseFloat(document.getElementById('ad-u').value)||1;
+  const ka=parseFloat(document.getElementById('ad-ka').value);
+  if(!c||c<=0||!ka||ka<=0)return alert('Ingresa concentración y Ka');
+  const C=c*u;
+  const h=Math.sqrt(ka*C);
+  const ph=-log10(h);
+  const oh=KW25/h;
+  const poh=-log10(oh);
+  const alpha=h/C*100;
+
+  document.getElementById('ad-ph').textContent=f2(ph);
+  document.getElementById('ad-poh').textContent=f2(poh);
+  document.getElementById('ad-h').innerHTML=fSci(h)+' mol/L';
+  document.getElementById('ad-oh').innerHTML=fSci(oh)+' mol/L';
+  document.getElementById('ad-al').textContent=alpha.toFixed(2)+'%';
+  document.getElementById('ad-kar').innerHTML=fSci(ka);
+  document.getElementById('ad-r').classList.add('show');
+
+  // Advertencias
+  const warn=document.getElementById('ad-warn');
+  const warnings=[];
+  if(alpha>5) warnings.push(`La aproximación √(Ka·C) asume α < 5%, pero aquí α = ${alpha.toFixed(1)}%. El error puede ser notable. Para mayor precisión se debe resolver la ecuación cuadrática: [H⁺]² + Ka·[H⁺] − Ka·C = 0.`);
+  if(C<1e-6) warnings.push(`Concentración muy baja (< 10⁻⁶ mol/L): el aporte de H⁺ del agua no es despreciable. El pH calculado puede ser incorrecto.`);
+  if(warnings.length){warn.innerHTML=warnings.join('<br><br>');warn.classList.add('show');}
+  else warn.classList.remove('show');
+
+  // Pasos
+  document.getElementById('ad-steps-inner').innerHTML=`
+    <div class="step">1. Ácido débil → disociación <b>parcial</b>: HA ⇌ H⁺ + A⁻</div>
+    <div class="step">2. Ka = ${fSci(ka)}, C = <code>${C.toExponential(2)}</code> mol/L</div>
+    <div class="step">3. Aproximación: [H⁺] = √(Ka · C) = √(${ka.toExponential(2)} × ${C.toExponential(2)}) = <b>${fSci(h)} mol/L</b></div>
+    <div class="step">4. <b>pH</b> = −log[H⁺] = <b>${f2(ph)}</b></div>
+    <div class="step">5. pOH = 14 − pH = <b>${f2(poh)}</b></div>
+    <div class="step">6. α = [H⁺] / C = ${alpha.toFixed(2)}% ${alpha>5?'⚠️ (supera el 5%)':' ✅ (válida la aproximación)'}</div>
+    <div class="step">✅ pH = <b>${f2(ph)}</b> — Solución <b>ácida</b></div>`;
+  document.getElementById('ad-steps').classList.add('show');
+  playTone('acid');
+}
+
+function bfPreset(v){
+  const presets={
+    naoh: {c:'0.1',  label:'NaOH',    desc:'Hidróxido de sodio (sosa cáustica) — base fuerte monoprótica. NaOH → Na⁺ + OH⁻'},
+    koh:  {c:'0.1',  label:'KOH',     desc:'Hidróxido de potasio — similar a NaOH, algo más soluble. KOH → K⁺ + OH⁻'},
+    caoh2:{c:'0.05', label:'Ca(OH)₂', desc:'Cal apagada — produce 2 OH⁻ por unidad. [OH⁻] = 2 × C inicial.'},
+    baoh2:{c:'0.05', label:'Ba(OH)₂', desc:'Hidróxido de bario — produce 2 OH⁻ por unidad. [OH⁻] = 2 × C inicial.'},
+    aloh3:{c:'0.05', label:'Al(OH)₃', desc:'Hidróxido de aluminio — produce 3 OH⁻ por unidad. [OH⁻] = 3 × C inicial.'},
+  };
+  const banner=document.getElementById('bf-preset-info');
+  if(!v){banner.style.display='none';return;}
+  const [key]=v.split('|');
+  const p=presets[key];
+  if(!p)return;
+  document.getElementById('bf-c').value=p.c;
+  banner.style.display='block';
+  banner.innerHTML=`<p>🧪 <b>${p.label}</b> — Concentración típica cargada: <b>${p.c} mol/L</b><br><span style="font-weight:400">${p.desc}</span></p>`;
+}
+
+function calcBF(){
+  const c=parseFloat(document.getElementById('bf-c').value);
+  const u=parseFloat(document.getElementById('bf-u').value)||1;
+  const sel=document.getElementById('bf-pre').value;
+  // El value es "clave|factor" (ej "caoh2|2") o vacío
+  const factor=sel?parseInt(sel.split('|')[1])||1:1;
+  if(!c||c<=0)return alert('Ingresa una concentración válida');
+  const C=c*u*factor;
+  const kw=getKw(currentTemp);
+  const poh=-log10(C);
+  const ph=14-poh;
+  const h=kw/C;
+
+  document.getElementById('bf-poh').textContent=f2(poh);
+  document.getElementById('bf-ph').textContent=f2(ph);
+  document.getElementById('bf-oh').innerHTML=fSci(C)+' mol/L';
+  document.getElementById('bf-h').innerHTML=fSci(h)+' mol/L';
+  document.getElementById('bf-r').classList.add('show');
+
+  // Advertencia C muy pequeña
+  const warn=document.getElementById('bf-warn');
+  if(C<1e-6){
+    warn.textContent='Concentración muy baja (< 10⁻⁶ mol/L): el equilibrio del agua empieza a ser relevante y el pH calculado se aleja de 14.';
+    warn.classList.add('show');
+  } else {
+    warn.classList.remove('show');
+  }
+
+  // Pasos
+  const factorTxt=factor>1?`× ${factor} (base poliprótica) = <code>${C.toExponential(2)}</code> mol/L`:`= <code>${C.toExponential(2)}</code> mol/L`;
+  document.getElementById('bf-steps-inner').innerHTML=`
+    <div class="step">1. Base fuerte → disociación <b>completa</b>: [OH⁻] = C ${factorTxt}</div>
+    <div class="step">2. <b>pOH</b> = −log[OH⁻] = −log(${C.toExponential(2)}) = <b>${f2(poh)}</b></div>
+    <div class="step">3. Kw(${currentTemp}°C) = ${fKwEl(kw)} → <b>pH</b> = 14 − pOH = <b>${f2(ph)}</b></div>
+    <div class="step">4. [H⁺] = Kw / [OH⁻] = <b>${fSci(h)} mol/L</b></div>
+    <div class="step">✅ pH = <b>${f2(ph)}</b> — Solución <b>básica</b></div>`;
+  document.getElementById('bf-steps').classList.add('show');
+  playTone('base');
+}
+
+function bdPreset(v){
+  if(v){
+    document.getElementById('bd-kb').value = v;
+    showSci('bd-kb','bd-kb-sci-val');
+  }
+}
+
+function calcBD(){
+  const c=parseFloat(document.getElementById('bd-c').value);
+  const u=parseFloat(document.getElementById('bd-u').value)||1;
+  const kb=parseFloat(document.getElementById('bd-kb').value);
+  if(!c||c<=0||!kb||kb<=0)return alert('Ingresa concentración y Kb');
+  const C=c*u;
+  const oh=Math.sqrt(kb*C);
+  const poh=-log10(oh);
+  const ph=14-poh;
+  const h=KW25/oh;
+  const alpha=oh/C*100;
+
+  document.getElementById('bd-poh').textContent=f2(poh);
+  document.getElementById('bd-ph').textContent=f2(ph);
+  document.getElementById('bd-oh').innerHTML=fSci(oh)+' mol/L';
+  document.getElementById('bd-h').innerHTML=fSci(h)+' mol/L';
+  document.getElementById('bd-al').textContent=alpha.toFixed(2)+'%';
+  document.getElementById('bd-kbr').innerHTML=fSci(kb);
+  document.getElementById('bd-r').classList.add('show');
+
+  // Advertencias
+  const warn=document.getElementById('bd-warn');
+  const warnings=[];
+  if(alpha>5) warnings.push(`La aproximación √(Kb·C) asume α < 5%, pero aquí α = ${alpha.toFixed(1)}%. El error puede superar el 5%. Para mayor precisión usar la cuadrática: [OH⁻]² + Kb·[OH⁻] − Kb·C = 0.`);
+  if(C<1e-6) warnings.push(`Concentración muy baja (< 10⁻⁶ mol/L): el aporte de OH⁻ del agua no es despreciable y el pH puede estar sobreestimado.`);
+  if(warnings.length){warn.innerHTML=warnings.join('<br><br>');warn.classList.add('show');}
+  else warn.classList.remove('show');
+
+  // Pasos
+  document.getElementById('bd-steps-inner').innerHTML=`
+    <div class="step">1. Base débil → ionización <b>parcial</b>: B + H₂O ⇌ BH⁺ + OH⁻</div>
+    <div class="step">2. Kb = ${fSci(kb)}, C = <code>${C.toExponential(2)}</code> mol/L</div>
+    <div class="step">3. Aproximación: [OH⁻] = √(Kb · C) = √(${kb.toExponential(2)} × ${C.toExponential(2)}) = <b>${fSci(oh)} mol/L</b></div>
+    <div class="step">4. <b>pOH</b> = −log[OH⁻] = <b>${f2(poh)}</b></div>
+    <div class="step">5. <b>pH</b> = 14 − pOH = <b>${f2(ph)}</b></div>
+    <div class="step">6. α = [OH⁻] / C = ${alpha.toFixed(2)}% ${alpha>5?'⚠️ (supera el 5%)':' ✅ (válida la aproximación)'}</div>
+    <div class="step">✅ pH = <b>${f2(ph)}</b> — Solución <b>básica</b></div>`;
+  document.getElementById('bd-steps').classList.add('show');
+  playTone('base');
+}
+
+/* ──────────────────────────────────────────
+   TEMPERATURA TAB
+────────────────────────────────────────── */
+let currentTemp=25;
+function onTemp(v){
+  currentTemp=parseInt(v);
+  const kw=getKw(currentTemp);
+  const phn=pHNeutro(currentTemp);
+  document.getElementById('t-num').textContent=currentTemp+'°C';
+  document.getElementById('t-desc').textContent=tDesc(currentTemp);
+  document.getElementById('t-kw').innerHTML=fKwEl(kw);
+  document.getElementById('t-phn').textContent=f2(phn);
+  document.getElementById('t-est').textContent=stateH2O(currentTemp);
+  document.getElementById('t-cond').textContent=conduct(currentTemp);
+  // tabla
+  document.querySelectorAll('#tbody tr').forEach(r=>{
+    r.classList.remove('hl');
+    if(parseInt(r.dataset.t)===closestKWT(currentTemp))r.classList.add('hl');
+  });
+  // nailon
+  updateNailonDyn(currentTemp);
+  document.getElementById('nai-t').textContent=currentTemp+'°C';
+  // live graph sync
+  if(document.getElementById('mo-live').classList.contains('open')){
+    document.getElementById('live-slider').value=currentTemp;
+    liveUpdate(currentTemp);
+  }
+  playTone('temp',currentTemp);
+}
+
+function closestKWT(t){
+  let best=KWT[0].t,bd=999;
+  KWT.forEach(r=>{const d=Math.abs(r.t-t);if(d<bd){bd=d;best=r.t;}});
+  return best;
+}
+
+function buildTempTable(){
+  const tb=document.getElementById('tbody');
+  tb.innerHTML=KWT.map(r=>{
+    const phn=f2(-log10(Math.sqrt(r.kw)));
+    return `<tr data-t="${r.t}" ${r.t===25?'class="hl"':''}><td>${r.t}°C</td><td style="font-size:.8rem">${fKwEl(r.kw)}</td><td>${phn}</td></tr>`;
+  }).join('');
+}
+
+/* ──────────────────────────────────────────
+   POLÍMEROS DATA
+────────────────────────────────────────── */
+const POLS=[
+  {nombre:"Nailon (PA6)",codigo:"PA6",icon:"🧵",densidad:"1.14 g/cm³",fusion:"220°C",pH_optimo:"4.5–5.5",familia:"Poliamida",temp_optima:"15–35°C",
+   desc:"Polímero semi-cristalino versátil. Excelente resistencia a la abrasión. Higroscópico, absorbe humedad.",
+   apps:["Textiles","Fibras","Componentes mecánicos","Deportes"],
+   phMin:4.5,phMax:5.5,tMin:15,tMax:35,
+   beh:[{t:"0–10°C",e:"Muy frágil",s:"ok",d:"Dureza máxima, riesgo de fractura"},{t:"15–35°C",e:"Óptimo",s:"ok",d:"Máxima flexibilidad y resistencia"},{t:"40–60°C",e:"Degradación",s:"warning",d:"Pierde propiedades, absorbe más agua"},{t:"70–100°C",e:"Crítico",s:"danger",d:"Degradación severa"}]},
+  {nombre:"Poliéster (PET)",codigo:"PET",icon:"📦",densidad:"1.39 g/cm³",fusion:"260°C",pH_optimo:"5.5–7.5",familia:"Poliéster",temp_optima:"10–50°C",
+   desc:"Termoplástico resistente. Gran resistencia química. Usado en botellas y fibras.",
+   apps:["Botellas","Fibras","Películas","Empaques"],
+   phMin:5.5,phMax:7.5,tMin:10,tMax:50,
+   beh:[{t:"0–10°C",e:"Frágil",s:"ok",d:"Poca flexibilidad"},{t:"15–50°C",e:"Excelente",s:"ok",d:"Propiedades óptimas"},{t:"60–80°C",e:"Leve pérdida",s:"warning",d:"Pérdida de resistencia"},{t:"90–100°C",e:"Inaceptable",s:"danger",d:"Deformación"}]},
+  {nombre:"PVC",codigo:"PVC",icon:"🔧",densidad:"1.21 g/cm³",fusion:"160°C",pH_optimo:"3.0–9.0",familia:"Vinyl",temp_optima:"0–40°C",
+   desc:"Versátil en tuberías y construcción. Sensible a altas temperaturas.",
+   apps:["Tuberías","Cables","Aislamientos","Construcción"],
+   phMin:3.0,phMax:9.0,tMin:0,tMax:40,
+   beh:[{t:"0–20°C",e:"Estable",s:"ok",d:"Propiedades normales"},{t:"25–40°C",e:"Óptimo",s:"ok",d:"Mejor rendimiento"},{t:"50–70°C",e:"Degradación",s:"warning",d:"Pérdida de plastificantes"},{t:"80–100°C",e:"Inaceptable",s:"danger",d:"Deformación térmica severa"}]},
+  {nombre:"Polipropileno",codigo:"PP",icon:"🎯",densidad:"0.90 g/cm³",fusion:"160°C",pH_optimo:"4.0–10.0",familia:"Poliolefin",temp_optima:"0–60°C",
+   desc:"Termoplástico ligero con excelente resistencia química.",
+   apps:["Envases","Tuberías","Automotriz","Fibras"],
+   phMin:4.0,phMax:10.0,tMin:0,tMax:60,
+   beh:[{t:"0–20°C",e:"Rígido",s:"ok",d:"Buena resistencia"},{t:"25–60°C",e:"Excelente",s:"ok",d:"Rango óptimo"},{t:"70–90°C",e:"Ablandamiento",s:"warning",d:"Pierde forma"},{t:"100°C",e:"Crítico",s:"danger",d:"Próximo a fusión"}]},
+  {nombre:"Polietileno",codigo:"PE",icon:"💧",densidad:"0.92 g/cm³",fusion:"130°C",pH_optimo:"3.0–11.0",familia:"Poliolefin",temp_optima:"-20–60°C",
+   desc:"El más simple y versátil. Excelente flexibilidad en amplio rango.",
+   apps:["Bolsas","Películas","Tuberías","Envases"],
+   phMin:3.0,phMax:11.0,tMin:-20,tMax:60,
+   beh:[{t:"-20–0°C",e:"Flexible",s:"ok",d:"Mantiene flexibilidad"},{t:"10–60°C",e:"Óptimo",s:"ok",d:"Propiedades excelentes"},{t:"70–90°C",e:"Ablandamiento",s:"warning",d:"Pérdida de forma"},{t:"100°C",e:"Fusión",s:"danger",d:"Fusión inminente"}]},
+  {nombre:"Policarbonato",codigo:"PC",icon:"🔷",densidad:"1.20 g/cm³",fusion:"230°C",pH_optimo:"5.0–8.0",familia:"PC",temp_optima:"0–70°C",
+   desc:"Robusto y transparente. Alta resistencia al impacto.",
+   apps:["Ventanas","Óptica","Seguridad","Electrónica"],
+   phMin:5.0,phMax:8.0,tMin:0,tMax:70,
+   beh:[{t:"0–25°C",e:"Excelente",s:"ok",d:"Máxima resistencia"},{t:"30–70°C",e:"Bueno",s:"ok",d:"Mantiene propiedades"},{t:"75–100°C",e:"Degradación",s:"warning",d:"Pérdida de transparencia"},{t:"110°C",e:"Crítico",s:"danger",d:"Deformación"}]},
+  {nombre:"Acrílico (PMMA)",codigo:"PMMA",icon:"💎",densidad:"1.19 g/cm³",fusion:"160°C",pH_optimo:"5.5–8.0",familia:"Acrílico",temp_optima:"10–70°C",
+   desc:"Transparente con excelente claridad óptica. Alternativa al vidrio.",
+   apps:["Vidrios","Paneles","Señalización","Óptica"],
+   phMin:5.5,phMax:8.0,tMin:10,tMax:70,
+   beh:[{t:"0–20°C",e:"Frágil",s:"ok",d:"Puede romperse"},{t:"20–70°C",e:"Óptimo",s:"ok",d:"Mejor equilibrio"},{t:"80–100°C",e:"Amarillamiento",s:"warning",d:"Pérdida de transparencia"},{t:"110°C",e:"Ablanda",s:"danger",d:"Deformación"}]},
+  {nombre:"ABS",codigo:"ABS",icon:"🎮",densidad:"1.04 g/cm³",fusion:"200°C",pH_optimo:"4.5–9.0",familia:"Terpolímero",temp_optima:"15–50°C",
+   desc:"Excelente resistencia al impacto. Muy usado en electrónica e impresión 3D.",
+   apps:["Electrónica","Automotriz","Impresión 3D","Juguetes"],
+   phMin:4.5,phMax:9.0,tMin:15,tMax:50,
+   beh:[{t:"0–15°C",e:"Frágil",s:"ok",d:"Reduce impacto"},{t:"20–50°C",e:"Excelente",s:"ok",d:"Máxima resistencia"},{t:"60–80°C",e:"Ablandamiento",s:"warning",d:"Pérdida de rigidez"},{t:"90–100°C",e:"Inaceptable",s:"danger",d:"Deformación severa"}]},
+  {nombre:"PTFE (Teflón)",codigo:"PTFE",icon:"🛡️",densidad:"2.15 g/cm³",fusion:"327°C",pH_optimo:"0–14",familia:"Fluoropolímero",temp_optima:"-200–260°C",
+   desc:"Extraordinaria resistencia química y térmica. Antiadherente único.",
+   apps:["Válvulas","Recubrimientos","Laboratorio","Juntas"],
+   phMin:0,phMax:14,tMin:-200,tMax:260,
+   beh:[{t:"-200–0°C",e:"Excelente",s:"ok",d:"Funciona a extremos"},{t:"10–260°C",e:"Óptimo",s:"ok",d:"Resistente a casi todo"},{t:"270–320°C",e:"Degradación",s:"warning",d:"Descomposición lenta"},{t:"327°C",e:"Fusión",s:"danger",d:"Punto de fusión"}]},
+  {nombre:"Neopreno",codigo:"CR",icon:"🏊",densidad:"1.23 g/cm³",fusion:"N/A",pH_optimo:"5.0–8.0",familia:"Elastómero",temp_optima:"-40–120°C",
+   desc:"Elastómero sintético. Resistencia al ozono. Trajes de buceo.",
+   apps:["Buceo","Sellos","Amortiguadores","Mangueras"],
+   phMin:5.0,phMax:8.0,tMin:-40,tMax:120,
+   beh:[{t:"-40–0°C",e:"Flexible",s:"ok",d:"Mantiene elasticidad"},{t:"10–80°C",e:"Excelente",s:"ok",d:"Rango óptimo"},{t:"90–120°C",e:"Degradación",s:"warning",d:"Degradación lenta"},{t:"130°C",e:"Crítico",s:"danger",d:"Pérdida de propiedades"}]},
+  {nombre:"Silicona",codigo:"Si-R",icon:"🥄",densidad:"1.15 g/cm³",fusion:"N/A",pH_optimo:"2.0–12.0",familia:"Elastómero Si",temp_optima:"-60–200°C",
+   desc:"Amplio rango térmico. Biocompatible. Excelente resistencia.",
+   apps:["Médico","Cocina","Electrónica","Selladores"],
+   phMin:2.0,phMax:12.0,tMin:-60,tMax:200,
+   beh:[{t:"-60–0°C",e:"Flexible",s:"ok",d:"Excelente a bajas T"},{t:"10–150°C",e:"Óptimo",s:"ok",d:"Rendimiento máximo"},{t:"160–200°C",e:"Bueno",s:"warning",d:"Degradación gradual"},{t:"200°C+",e:"Crítico",s:"danger",d:"Pérdida de propiedades"}]},
+  {nombre:"Kevlar®",codigo:"PPTA",icon:"⚡",densidad:"1.44 g/cm³",fusion:"500°C+",pH_optimo:"3.0–11.0",familia:"Aramida",temp_optima:"-70–200°C",
+   desc:"5× más resistente que el acero por masa. Chalecos antibalas.",
+   apps:["Chalecos antibalas","Cables","Aeroespacial","Deportes"],
+   phMin:3.0,phMax:11.0,tMin:-70,tMax:200,
+   beh:[{t:"-70–0°C",e:"Excelente",s:"ok",d:"Resistencia máxima"},{t:"10–200°C",e:"Óptimo",s:"ok",d:"Excelente desempeño"},{t:"250–350°C",e:"Degradación",s:"warning",d:"Oxidación"},{t:"400°C",e:"Crítico",s:"danger",d:"Degradación severa"}]}
+];
+
+function getBehForTemp(pol,t){
+  const ranges=[
+    {max:10,idx:0},{max:35,idx:1},{max:60,idx:2},{max:100,idx:3}
+  ];
+  if(pol.beh.length===4){
+    if(t<=10)return pol.beh[0];
+    if(t<=pol.tMax)return pol.beh[1];
+    if(t<=70)return pol.beh[2];
+    return pol.beh[3];
+  }
+  return pol.beh[Math.min(Math.floor(t/30),pol.beh.length-1)];
+}
+
+/* ──────────────────────────────────────────
+   NAILON DINÁMICO
+────────────────────────────────────────── */
+function updateNailonDyn(t){
+  const b=getBehForTemp(POLS[0],t);
+  document.getElementById('nai-dyn').innerHTML=`
+    <div class="brow">
+      <div class="bl"><div class="bt">${b.t}</div><div class="bd">${b.d}</div></div>
+      <span class="bbadge ${b.s}">${b.e}</span>
+    </div>`;
+}
+
+/* ──────────────────────────────────────────
+   RENDER MATERIALES
+────────────────────────────────────────── */
+function renderMats(){
+  document.getElementById('pgrid').innerHTML=POLS.map((p,i)=>`
+    <div class="pcard" onclick="openModal(${i})">
+      <div class="p-ico">${p.icon}</div>
+      <div class="p-nm">${p.nombre}</div>
+      <div class="p-cd">${p.codigo}</div>
+    </div>`).join('');
+  document.getElementById('mlist').innerHTML=POLS.map(p=>`
+    <div class="mcard">
+      <h4>${p.icon} ${p.nombre}</h4>
+      <div class="tags"><span class="tag">📌 ${p.familia}</span><span class="tag">pH: ${p.pH_optimo}</span><span class="tag">T: ${p.temp_optima}</span></div>
+      <div class="mrow"><span>Densidad</span><span>${p.densidad}</span></div>
+      <div class="mrow"><span>Punto fusión</span><span>${p.fusion}</span></div>
+    </div>`).join('');
+}
+
+/* ──────────────────────────────────────────
+   MODAL MATERIAL
+────────────────────────────────────────── */
+function openModal(i){
+  const p=POLS[i];
+  document.getElementById('mo-title').innerHTML=`${p.icon} ${p.nombre}`;
+  document.getElementById('mo-body').innerHTML=`
+    <div class="props-grid">
+      <div class="prop"><div class="prop-l">Código</div><div class="prop-v">${p.codigo}</div></div>
+      <div class="prop"><div class="prop-l">Familia</div><div class="prop-v">${p.familia}</div></div>
+      <div class="prop"><div class="prop-l">Densidad</div><div class="prop-v">${p.densidad}</div></div>
+      <div class="prop"><div class="prop-l">Fusión</div><div class="prop-v">${p.fusion}</div></div>
+      <div class="prop"><div class="prop-l">pH Óptimo</div><div class="prop-v">${p.pH_optimo}</div></div>
+      <div class="prop"><div class="prop-l">T Óptima</div><div class="prop-v">${p.temp_optima}</div></div>
+    </div>
+    <div class="sec">Descripción</div>
+    <p style="font-size:.86rem;color:#6b7280;line-height:1.65">${p.desc}</p>
+    <div class="sec">Aplicaciones</div>
+    <div class="chips">${p.apps.map(a=>`<span class="chip">${a}</span>`).join('')}</div>
+    <div class="sec">Comportamiento vs Temperatura</div>
+    ${p.beh.map(b=>`<div class="brow"><div class="bl"><div class="bt">${b.t}</div><div class="bd">${b.d}</div></div><span class="bbadge ${b.s}">${b.e}</span></div>`).join('')}
+    <div class="sec">Relación con pH</div>
+    <div class="info-banner"><p>Rango óptimo de pH: <strong>${p.pH_optimo}</strong><br><span style="font-weight:400;font-size:.82rem">Fuera de este rango el material puede degradarse por reacciones ácido-base que rompen sus enlaces poliméricos.</span></p></div>`;
+  openO('mo-mat');
+}
+
+/* ──────────────────────────────────────────
+   GRÁFICO EN VIVO
+────────────────────────────────────────── */
+const LIVE_SERIES=[
+  {label:"HCl 0.1M",color:"#ef4444",calc:t=>-log10(0.1)},
+  {label:"CH₃COOH 0.1M",color:"#f59e0b",calc:t=>-log10(Math.sqrt(1.8e-5*0.1))},
+  {label:"NaOH 0.1M",color:"#3b82f6",calc:t=>{const kw=getKw(t);return 14+log10(Math.sqrt(kw))-(-log10(0.1));}},
+  {label:"NH₃ 0.1M",color:"#10b981",calc:t=>{const oh=Math.sqrt(1.8e-5*0.1);return 14+log10(getKw(t)/1e-14*oh);}},
+  {label:"pH neutro H₂O",color:"#9ca3af",calc:t=>pHNeutro(t),dash:true},
+];
+
+let liveSelected=new Set([0,1,2,3,4]);
+
+function buildLiveChips(){
+  const c=document.getElementById('live-chips');
+  c.innerHTML=LIVE_SERIES.map((s,i)=>{
+    const sel=liveSelected.has(i);
+    const style=sel?`background:${s.color};border-color:${s.color};color:#fff`:'';
+    return `<span class="live-chip ${sel?'selected':''}" style="${style}" onclick="toggleLive(${i},this)">${s.label}</span>`;
+  }).join('');
+  buildLiveLegend();
+}
+
+function toggleLive(i,el){
+  if(liveSelected.has(i))liveSelected.delete(i);
+  else liveSelected.add(i);
+  const s=LIVE_SERIES[i];
+  if(liveSelected.has(i)){
+    el.classList.add('selected');
+    el.style.background=s.color;
+    el.style.borderColor=s.color;
+    el.style.color='#fff';
+  } else {
+    el.classList.remove('selected');
+    el.style.background='';
+    el.style.borderColor='';
+    el.style.color='';
+  }
+  buildLiveLegend();
+  liveUpdate(parseInt(document.getElementById('live-slider').value));
+}
+
+function buildLiveLegend(){
+  document.getElementById('live-legend').innerHTML=LIVE_SERIES.filter((_,i)=>liveSelected.has(i)).map(s=>`
+    <div class="leg"><div class="leg-dot" style="background:${s.color}"></div>${s.label}</div>`).join('');
+}
+
+function liveUpdate(v){
+  const t=parseInt(v);
+  document.getElementById('live-t').textContent=t;
+  const kw=getKw(t);
+  document.getElementById('live-phn').textContent=f2(pHNeutro(t));
+  document.getElementById('live-kw').innerHTML=fKwEl(kw);
+  document.getElementById('live-est').textContent=stateH2O(t);
+  drawLiveGraph(t);
+}
+
+function drawLiveGraph(currentT){
+  const canvas=document.getElementById('live-canvas');
+  const W=canvas.offsetWidth||520;
+  canvas.width=W*window.devicePixelRatio||W;
+  canvas.height=220*window.devicePixelRatio||220;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(window.devicePixelRatio||1,window.devicePixelRatio||1);
+  const cw=W,ch=220;
+  const pad={l:38,r:14,t:16,b:30};
+  const gw=cw-pad.l-pad.r,gh=ch-pad.t-pad.b;
+
+  // fondo zonas
+  const zones=[{ph:0,c:'rgba(239,68,68,.06)'},{ph:7,c:'rgba(59,130,246,.06)'}];
+  ctx.fillStyle='rgba(239,68,68,.06)';ctx.fillRect(pad.l,pad.t,gw,gh*7/14);
+  ctx.fillStyle='rgba(59,130,246,.06)';ctx.fillRect(pad.l,pad.t+gh*7/14,gw,gh*7/14);
+
+  // ejes
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=1;
+  for(let ph=0;ph<=14;ph+=2){
+    const y=pad.t+gh-(ph/14)*gh;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+gw,y);ctx.stroke();
+    ctx.fillStyle='#9ca3af';ctx.font='10px sans-serif';ctx.textAlign='right';
+    ctx.fillText(ph,pad.l-4,y+4);
+  }
+  for(let t=0;t<=100;t+=25){
+    const x=pad.l+(t/100)*gw;
+    ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,pad.t+gh);ctx.stroke();
+    ctx.fillStyle='#9ca3af';ctx.font='9px sans-serif';ctx.textAlign='center';
+    ctx.fillText(t+'°',x,pad.t+gh+12);
+  }
+
+  // series
+  LIVE_SERIES.forEach((s,i)=>{
+    if(!liveSelected.has(i))return;
+    ctx.beginPath();ctx.strokeStyle=s.color;ctx.lineWidth=2.5;
+    if(s.dash)ctx.setLineDash([5,4]);else ctx.setLineDash([]);
+    for(let t=0;t<=100;t++){
+      let ph;try{ph=Math.max(0,Math.min(14,s.calc(t)));}catch(e){ph=7;}
+      const x=pad.l+(t/100)*gw;
+      const y=pad.t+gh-(ph/14)*gh;
+      t===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // marcador temperatura actual
+  const cx=pad.l+(currentT/100)*gw;
+  ctx.strokeStyle='#1e1e2e';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(cx,pad.t);ctx.lineTo(cx,pad.t+gh);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#1e1e2e';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText(currentT+'°C',cx,pad.t+10);
+
+  // labels
+  ctx.fillStyle='#6b7280';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText('Temperatura (°C)',pad.l+gw/2,ch-4);
+
+  // etiquetas zona
+  ctx.fillStyle='rgba(239,68,68,.5)';ctx.font='bold 9px sans-serif';ctx.textAlign='left';
+  ctx.fillText('ÁCIDO',pad.l+4,pad.t+16);
+  ctx.fillStyle='rgba(59,130,246,.5)';
+  ctx.fillText('BASE',pad.l+4,pad.t+gh-6);
+}
+
+function openLive(){
+  openO('mo-live');
+  buildLiveChips();
+  liveUpdate(currentTemp);
+  document.getElementById('live-slider').value=currentTemp;
+}
+
+/* ──────────────────────────────────────────
+   SIMULADOR DE MATERIAL
+────────────────────────────────────────── */
+let simT=25;
+
+function buildSimSelect(){
+  const sel=document.getElementById('sim-mat');
+  sel.innerHTML='<option value="">-- Selecciona polímero --</option>'+
+    POLS.map((p,i)=>`<option value="${i}">${p.icon} ${p.nombre}</option>`).join('');
+}
+
+function simSlider(v){
+  simT=parseInt(v);
+  document.getElementById('sim-t').textContent=simT;
+  simUpdate();
+}
+
+function simUpdate(){
+  const idx=parseInt(document.getElementById('sim-mat').value);
+  if(isNaN(idx)||idx<0)return;
+  const p=POLS[idx];
+  const t=simT;
+
+  // estado actual
+  const b=getBehForTemp(p,t);
+  const colorMap={ok:'#10b981',warning:'#f59e0b',danger:'#ef4444'};
+  const bgMap={ok:'#d1fae5',warning:'#fef3c7',danger:'#fee2e2'};
+  const col=colorMap[b.s]||'#6b7280';
+  const bg=bgMap[b.s]||'#f3f4f6';
+
+  document.getElementById('sim-status-box').innerHTML=`
+    <div class="sim-status" style="background:${bg};color:${col}">
+      ${b.e} a ${t}°C — ${b.d}
+    </div>`;
+
+  // detalle
+  document.getElementById('sim-detail').innerHTML=`
+    <div class="rbox show">
+      <div class="rrow"><span>T Óptima</span><span class="pill p-val">${p.temp_optima}</span></div>
+      <div class="rrow"><span>pH Óptimo</span><span class="pill p-val">${p.pH_optimo}</span></div>
+      <div class="rrow"><span>Punto fusión</span><span class="pill p-val">${p.fusion}</span></div>
+    </div>`;
+
+  drawSimCanvas(p,t);
+}
+
+function drawSimCanvas(p,curT){
+  const canvas=document.getElementById('sim-canvas');
+  const W=canvas.offsetWidth||520;
+  canvas.width=W*window.devicePixelRatio||W;
+  canvas.height=200*window.devicePixelRatio||200;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(window.devicePixelRatio||1,window.devicePixelRatio||1);
+  const cw=W,ch=200;
+  const pad={l:38,r:14,t:16,b:28};
+  const gw=cw-pad.l-pad.r,gh=ch-pad.t-pad.b;
+
+  // zonas de pH 0-14 como fondo
+  const zoneW=gw/14;
+  const phColors=['#c0392b','#e74c3c','#e74c3c','#e67e22','#f39c12','#f1c40f','#2ecc71','#27ae60','#85c1e9','#5dade2','#3498db','#2980b9','#1e5f7d','#154360','#0c2c48'];
+  for(let ph=0;ph<=13;ph++){
+    ctx.fillStyle=phColors[ph]+'22';
+    ctx.fillRect(pad.l+ph*zoneW,pad.t,zoneW,gh);
+  }
+
+  // zona óptima del material (pH)
+  const phMin=p.phMin??0,phMax=p.phMax??14;
+  ctx.fillStyle='rgba(16,185,129,.18)';
+  ctx.fillRect(pad.l+phMin*zoneW,pad.t,(phMax-phMin)*zoneW,gh);
+
+  // línea temperatura actual como línea horizontal
+  const tRatio=Math.max(0,Math.min(1,(curT-p.tMin||0)/Math.max(1,(p.tMax||100)-(p.tMin||0))));
+
+  // ejes
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=1;
+  for(let ph=0;ph<=14;ph+=2){
+    const x=pad.l+ph*zoneW;
+    ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,pad.t+gh);ctx.stroke();
+    ctx.fillStyle='#9ca3af';ctx.font='9px sans-serif';ctx.textAlign='center';
+    ctx.fillText(ph,x,pad.t+gh+11);
+  }
+  // eje Y temperatura
+  for(let t=0;t<=100;t+=25){
+    const y=pad.t+gh-(t/100)*gh;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+gw,y);ctx.stroke();
+    ctx.fillStyle='#9ca3af';ctx.font='9px sans-serif';ctx.textAlign='right';
+    ctx.fillText(t+'°',pad.l-3,y+4);
+  }
+
+  // región de estabilidad del material
+  const stableMinX=pad.l+phMin*zoneW;
+  const stableMaxX=pad.l+phMax*zoneW;
+  const tMaxClamp=Math.min(p.tMax||100,100);
+  const tMinClamp=Math.max(p.tMin||0,0);
+  const stableMaxY=pad.t+gh-(tMaxClamp/100)*gh;
+  const stableMinY=pad.t+gh-(tMinClamp/100)*gh;
+  ctx.strokeStyle='#10b981';ctx.lineWidth=2;ctx.setLineDash([6,3]);
+  ctx.strokeRect(stableMinX,stableMaxY,stableMaxX-stableMinX,stableMinY-stableMaxY);
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(16,185,129,.1)';
+  ctx.fillRect(stableMinX,stableMaxY,stableMaxX-stableMinX,stableMinY-stableMaxY);
+
+  // punto actual (pH neutro de H₂O, T actual)
+  const phn=pHNeutro(curT);
+  const px=pad.l+phn*zoneW;
+  const py=pad.t+gh-(curT/100)*gh;
+  ctx.fillStyle='#5c5fd4';ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+
+  // leyenda
+  ctx.fillStyle='#6b7280';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+  ctx.fillText('pH',pad.l+gw/2,ch-4);
+  ctx.save();ctx.translate(10,pad.t+gh/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText('Temperatura (°C)',0,0);ctx.restore();
+
+  // label zona estable
+  ctx.fillStyle='#10b981';ctx.font='bold 9px sans-serif';ctx.textAlign='left';
+  ctx.fillText('ZONA ESTABLE',stableMinX+4,stableMaxY+14);
+
+  // label punto actual
+  ctx.fillStyle='#5c5fd4';ctx.font='bold 9px sans-serif';
+  ctx.fillText(`${curT}°C / pH ${f2(phn)}`,px+8,py-4);
+}
+
+function openSim(){
+  buildSimSelect();
+  openO('mo-sim');
+  document.getElementById('sim-slider').value=simT=currentTemp;
+  document.getElementById('sim-t').textContent=simT;
+}
+
+/* ──────────────────────────────────────────
+   TABS
+────────────────────────────────────────── */
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ──────────────────────────────────────────
+   OVERLAY HELPERS
+────────────────────────────────────────── */
+function openO(id){document.getElementById(id).classList.add('open')}
+function closeO(id){document.getElementById(id).classList.remove('open')}
+function closeIf(e,id){if(e.target===document.getElementById(id))closeO(id)}
+
+/* ──────────────────────────────────────────
+   AUDIO
+────────────────────────────────────────── */
+let AC=null;
+function initAC(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)()}
+function playTone(type,val){
+  initAC();try{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type='sine';
+    if(type==='temp')o.frequency.value=350+val*2;
+    else if(type==='acid')o.frequency.value=440;
+    else if(type==='base')o.frequency.value=330;
+    else o.frequency.value=500;
+    o.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(.04,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);
+    o.start();o.stop(AC.currentTime+.12);
+  }catch(e){}
+}
+
+/* ──────────────────────────────────────────
+   INIT
+────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded',()=>{
+  buildTempTable();
+  renderMats();
+  onTemp(25);
+  document.addEventListener('click',initAC,{once:true});
+});
+</script>
+</body>
+</html>
